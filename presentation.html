@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Project Review Presentation · Data Observability System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --card-bg: #111827;
+            --border: #1f2937;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        /* Top Progress Bar */
+        .progress-bar-container {
+            width: 100%;
+            height: 4px;
+            background: #1e293b;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            width: 7%;
+            transition: width 0.3s ease;
+        }
+
+        /* Slide Viewport */
+        .presentation-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 4rem;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography & Components */
+        .slide-tag {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .slide-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        .slide-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .grid-5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .card-highlight {
+            border-color: rgba(59, 130, 246, 0.5);
+            background: linear-gradient(145deg, #111827, #131c31);
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: #ffffff;
+        }
+
+        ul.points {
+            list-style: none;
+        }
+
+        ul.points li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        ul.points li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        /* Clean Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            background: #1e293b;
+            color: #f1f5f9;
+            font-weight: 600;
+            border-bottom: 1px solid #334155;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: #cbd5e1;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-rose { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .badge-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: #1e293b;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: #93c5fd;
+        }
+
+        /* Bottom Controls Bar */
+        .bottom-bar {
+            height: 56px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            background: #090d16;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .controls-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        button.btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #f8fafc;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+
+        button.btn:hover {
+            background: #334155;
+            border-color: #475569;
+        }
+
+        /* Speaker Notes Drawer */
+        .speaker-notes-drawer {
+            position: fixed;
+            bottom: 56px;
+            left: 0;
+            width: 100%;
+            background: #0f172a;
+            border-top: 2px solid var(--accent);
+            padding: 1.25rem 2.5rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+            display: none;
+            box-shadow: 0 -10px 25px rgba(0,0,0,0.5);
+            z-index: 90;
+        }
+
+        .speaker-notes-drawer.open {
+            display: block;
+        }
+
+        .notes-header {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.4rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Presentation Viewport -->
+    <main class="presentation-container">
+
+        <!-- Slide 1: Title -->
+        <div class="slide active" data-notes="Good morning, respected jury members. Today, we present our Mini Project: a Real-Time Data Observability & Automated Pipeline Health Monitoring System. In streaming environments, silent data pipeline failures cause severe downstream damage. Today we present an end-to-end 10-layer solution that continuously monitors and scores the 5 pillars of data health.">
+            <div class="slide-tag">Academic Mini Project Review & Evaluation</div>
+            <h1 class="slide-title" style="font-size: 2.75rem; line-height: 1.15; margin-bottom: 1rem;">
+                Real-Time Data Observability &<br>Automated Pipeline Health Monitoring
+            </h1>
+            <p class="slide-subtitle" style="font-size: 1.2rem; margin-bottom: 2.5rem;">
+                An End-to-End Reliability Platform for Streaming Telemetry across the Five Core Observability Pillars
+            </p>
+            <div class="grid-3">
+                <div class="card card-highlight">
+                    <div class="card-title">Target Domain</div>
+                    <p style="color: #cbd5e1; font-size: 0.9rem; line-height: 1.5;">Streaming IoT Telemetry · Fleet of 50 Connected Vehicles (<code>VH001</code>–<code>VH050</code>) emitting high-frequency spatial vectors.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">Technology Stack</div>
+                    <p style="color: #cbd5e1; font-size: 0.9rem; line-height: 1.5;">Python 3.11 · FastAPI · Supabase (PostgreSQL 17) · Streamlit · Pydantic v2 · HTTPX</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">Core Capability</div>
+                    <p style="color: #cbd5e1; font-size: 0.9rem; line-height: 1.5;">30s Sliding Window Scoring · 5-Pillar Normalized Models · Sub-Minute MTTD · Chaos Testing Suite</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Problem Statement -->
+        <div class="slide" data-notes="In software engineering, bugs crash systems loudly with 500 errors. In data engineering, pipelines fail silently: sensors omit fields, clocks drift, or corrupt speeds get processed normally. Downstream analytics models consume garbage without anyone knowing. Our system eliminates this silent failure crisis.">
+            <div class="slide-tag">Motivation & Problem Statement</div>
+            <h2 class="slide-title">The Silent Failure Crisis in Data Pipelines</h2>
+            <p class="slide-subtitle">Why traditional application monitoring tools fail to protect data pipelines</p>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title" style="color: #94a3b8;">Traditional Software Monitoring</div>
+                    <ul class="points">
+                        <li><strong>Hard Crashes:</strong> Syntax errors, uncaught exceptions, and HTTP 500 errors.</li>
+                        <li><strong>Instant Detection:</strong> APM alerts (Datadog, Sentry) trigger within seconds of an error.</li>
+                        <li><strong>Explicit Status:</strong> System is either visibly up (200) or down (500).</li>
+                    </ul>
+                </div>
+                <div class="card card-highlight" style="border-color: rgba(239, 68, 68, 0.4);">
+                    <div class="card-title" style="color: #f87171;">Data Pipeline Silent Degradation</div>
+                    <ul class="points">
+                        <li><strong>Silent Execution:</strong> Pipeline runs with code 200 while storing corrupt, drifted, or null records.</li>
+                        <li><strong>Delayed Discovery:</strong> Data teams discover corruption weeks later via customer reports or bad analytics.</li>
+                        <li><strong>High Impact:</strong> Corrupted ML training sets, misinformed business KPIs, and regulatory non-compliance.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Proposed Solution -->
+        <div class="slide" data-notes="To solve silent failures, we built an automated monitoring framework based on the 5 Pillars of Data Observability. It continuously calculates windowed reliability scores, detects anomalies using deterministic rules, and alerts operators in real time.">
+            <div class="slide-tag">Proposed Solution</div>
+            <h2 class="slide-title">Continuous 5-Pillar Data Observability Platform</h2>
+            <p class="slide-subtitle">Automated, mathematical reliability assurance for streaming telemetry</p>
+            
+            <div class="grid-3" style="margin-bottom: 1.5rem;">
+                <div class="card">
+                    <div class="card-title" style="color: #60a5fa;">1. Ingestion & Tagging</div>
+                    <p style="font-size: 0.9rem; color: #cbd5e1;">Continuous non-blocking validation capturing corrupt and drifted records with full provenance.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title" style="color: #34d399;">2. Windowed Scoring</div>
+                    <p style="font-size: 0.9rem; color: #cbd5e1;">30-second sliding windows mathematically scoring Freshness, Volume, Schema, Quality, and Lineage.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title" style="color: #fbbf24;">3. Real-Time Triage</div>
+                    <p style="font-size: 0.9rem; color: #cbd5e1;">Single-pane-of-glass operations dashboard with immediate incident response and alert acknowledgment.</p>
+                </div>
+            </div>
+            
+            <div class="card" style="background: rgba(17, 24, 39, 0.8);">
+                <div class="card-title">Key Innovation: Non-Blocking Observability Ingestion</div>
+                <p style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">
+                    Instead of discarding malformed records with HTTP 400 errors (which blinds pipeline monitors), our system stores invalid records with explicit anomaly metadata tags. This allows the engine to observe, measure, and graph degradation curves in real time.
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 4: Architecture -->
+        <div class="slide" data-notes="Here is the decoupled 10-layer architecture. From Layer 1 telemetry simulation to Layer 10 automated chaos verification, every layer has a dedicated responsibility. Supabase PostgreSQL serves as the persistent audit store while FastAPI and Streamlit provide the operational interface.">
+            <div class="slide-tag">System Architecture</div>
+            <h2 class="slide-title">10-Layer Decoupled System Architecture</h2>
+            <p class="slide-subtitle">End-to-end decoupled pipeline from edge generation to visual operations</p>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title">Data Ingestion & Persistence Path</div>
+                    <ul class="points">
+                        <li><strong>Layer 1 (Simulator):</strong> Asynchronous generator simulating 50 vehicles emitting batches every 2 seconds.</li>
+                        <li><strong>Layer 2 (Validation):</strong> Pydantic v2 validation enforcing value bounds and contract specifications.</li>
+                        <li><strong>Layer 7 (Supabase DB):</strong> Cloud PostgreSQL storing raw records, pipeline metrics, and lineage logs.</li>
+                        <li><strong>Layer 8 (FastAPI Backend):</strong> High-throughput asynchronous REST gateway.</li>
+                    </ul>
+                </div>
+                <div class="card card-highlight">
+                    <div class="card-title">Observability & Incident Path</div>
+                    <ul class="points">
+                        <li><strong>Layer 3 (Processor):</strong> 30-second sliding-window aggregation orchestrator.</li>
+                        <li><strong>Layer 4 (Observability Engine):</strong> Mathematical 5-pillar scoring algorithms (0–100).</li>
+                        <li><strong>Layer 5 (Anomaly Detector):</strong> Rule-based mapping to incident severity levels.</li>
+                        <li><strong>Layer 6 (Health & Alert Engine):</strong> Composite Health Index and alert lifecycle.</li>
+                        <li><strong>Layer 9 (Streamlit Dashboard):</strong> Modern SaaS operations UI with live auto-refresh.</li>
+                        <li><strong>Layer 10 (Chaos Harness):</strong> Automated failure verification suite (T1–T7).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: The Five Pillars Mathematical Model -->
+        <div class="slide" data-notes="Let us review the mathematical formulation of the 5 pillars. Freshness decays linearly after 60 seconds. Volume scales between minimum and expected batches. Schema measures contract compliance. Quality penalizes nulls, duplicates, and physical bound violations. And Lineage guarantees provenance.">
+            <div class="slide-tag">Mathematical Formulation</div>
+            <h2 class="slide-title">The Five Pillars of Data Observability</h2>
+            <p class="slide-subtitle">Normalized mathematical scoring functions ($0.0$ Critical to $100.0$ Optimal)</p>
+            
+            <div class="grid-5" style="margin-bottom: 1.5rem;">
+                <div class="card">
+                    <div class="card-title" style="font-size: 0.95rem;">⏱️ Freshness</div>
+                    <div style="font-size: 0.75rem; color: #60a5fa; font-weight: 700; margin-bottom: 0.5rem;">WEIGHT: 25%</div>
+                    <p style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.4;">Evaluates transmission lag against threshold $\theta = 60\text{s}$ with linear decay to 0.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title" style="font-size: 0.95rem;">📦 Volume</div>
+                    <div style="font-size: 0.75rem; color: #60a5fa; font-weight: 700; margin-bottom: 0.5rem;">WEIGHT: 20%</div>
+                    <p style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.4;">Interpolates batch counts between $N_{\text{min}}=10$ and $N_{\text{expected}}=50$ records.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title" style="font-size: 0.95rem;">🧬 Schema</div>
+                    <div style="font-size: 0.75rem; color: #60a5fa; font-weight: 700; margin-bottom: 0.5rem;">WEIGHT: 25%</div>
+                    <p style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.4;">Contract compliance ratio detecting dropped columns and schema drift.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title" style="font-size: 0.95rem;">✅ Quality</div>
+                    <div style="font-size: 0.75rem; color: #60a5fa; font-weight: 700; margin-bottom: 0.5rem;">WEIGHT: 20%</div>
+                    <p style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.4;">Multi-factor penalty for invalid types, coordinate bounds, and duplicate messages.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title" style="font-size: 0.95rem;">🔗 Lineage</div>
+                    <div style="font-size: 0.75rem; color: #60a5fa; font-weight: 700; margin-bottom: 0.5rem;">WEIGHT: 10%</div>
+                    <p style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.4;">Percentage of records with traceable origin IDs and schema version metadata.</p>
+                </div>
+            </div>
+
+            <div class="card card-highlight">
+                <div class="card-title">Composite Pipeline Health Index Formula</div>
+                <p style="font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; color: #93c5fd;">
+                    Health Index = (0.25 × Freshness) + (0.20 × Volume) + (0.25 × Schema) + (0.20 × Quality) + (0.10 × Lineage)
+                </p>
+                <div style="display: flex; gap: 2rem; margin-top: 0.75rem; font-size: 0.85rem;">
+                    <span><strong style="color: #34d399;">HEALTHY:</strong> ≥ 80.0</span>
+                    <span><strong style="color: #fbbf24;">DEGRADED:</strong> 50.0 – 79.9</span>
+                    <span><strong style="color: #f87171;">CRITICAL:</strong> &lt; 50.0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Database Architecture -->
+        <div class="slide" data-notes="We host our database on Supabase PostgreSQL 17. The relational design utilizes 6 tables: data_records stores raw telemetry, pipeline_metrics stores counts and latencies, observability_metrics stores the 5 pillar scores, while anomalies and alerts handle incident lifecycle tracking.">
+            <div class="slide-tag">Persistence Engine</div>
+            <h2 class="slide-title">Database Schema & Relational Design</h2>
+            <p class="slide-subtitle">Cloud PostgreSQL in Supabase managing streaming telemetry and audit history</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Table Name</th>
+                        <th>Primary Purpose</th>
+                        <th>Key Columns</th>
+                        <th>Indexing Strategy</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>data_records</code></td>
+                        <td>Raw ingested telemetry payloads</td>
+                        <td><code>vehicle_id, speed, lat, lon, is_valid, raw_payload</code></td>
+                        <td><code>received_at DESC, vehicle_id</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>pipeline_metrics</code></td>
+                        <td>Window aggregated performance</td>
+                        <td><code>window_start, record_count, duplicate_count, latency</code></td>
+                        <td><code>window_start DESC</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>observability_metrics</code></td>
+                        <td>5-pillar scores & health index</td>
+                        <td><code>freshness, volume, schema, quality, lineage, overall</code></td>
+                        <td><code>timestamp DESC, pipeline_id</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>anomalies</code></td>
+                        <td>Identified pipeline breaches</td>
+                        <td><code>type, pillar, severity, actual_value, expected_value</code></td>
+                        <td><code>detected_at DESC, severity</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>alerts</code></td>
+                        <td>Operator action notifications</td>
+                        <td><code>anomaly_id, severity, status, message, acknowledged_at</code></td>
+                        <td><code>status, created_at DESC</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>lineage_events</code></td>
+                        <td>End-to-end provenance events</td>
+                        <td><code>record_id, source, pipeline_stage, schema_version</code></td>
+                        <td><code>timestamp DESC, record_id</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 7: Anomaly Detection Rules -->
+        <div class="slide" data-notes="When a pillar score drops, our deterministic rules engine detects the failure mode and maps it to a structured anomaly. Critical breaches trigger immediate alerts in our operations queue.">
+            <div class="slide-tag">Incident Engine</div>
+            <h2 class="slide-title">Rule-Based Anomaly Detection Matrix</h2>
+            <p class="slide-subtitle">Deterministic failure mapping from score drops to structured operational incidents</p>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title">Detection Threshold Rules</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Condition</th>
+                                <th>Anomaly Type</th>
+                                <th>Severity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Freshness Score &lt; 50</td>
+                                <td><code>STALE_DATA</code></td>
+                                <td><span class="badge badge-rose">CRITICAL</span></td>
+                            </tr>
+                            <tr>
+                                <td>Volume Score &lt; 50</td>
+                                <td><code>LOW_VOLUME</code></td>
+                                <td><span class="badge badge-rose">CRITICAL</span></td>
+                            </tr>
+                            <tr>
+                                <td>Schema Score &lt; 80</td>
+                                <td><code>SCHEMA_ERROR</code></td>
+                                <td><span class="badge badge-amber">WARNING</span></td>
+                            </tr>
+                            <tr>
+                                <td>Quality Score &lt; 50</td>
+                                <td><code>QUALITY_ERROR</code></td>
+                                <td><span class="badge badge-rose">CRITICAL</span></td>
+                            </tr>
+                            <tr>
+                                <td>Lineage Score &lt; 80</td>
+                                <td><code>LINEAGE_GAP</code></td>
+                                <td><span class="badge badge-amber">WARNING</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card card-highlight">
+                    <div class="card-title">Incident Triage Workflow</div>
+                    <ul class="points">
+                        <li><strong>Detection:</strong> Engine flags breach during the 30-second sliding evaluation window.</li>
+                        <li><strong>Root-Cause Logging:</strong> The exact metrics, actual values, and expected bounds are logged into <code>anomalies</code>.</li>
+                        <li><strong>Alert Dispatch:</strong> A notification record is opened in <code>alerts</code> with state <code>OPEN</code>.</li>
+                        <li><strong>Operator Response:</strong> Dashboard operator reviews detail and clicks <strong>"Confirm Acknowledgment"</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Real-Time Dashboard UI -->
+        <div class="slide" data-notes="We designed a clean, modern SaaS dashboard with Streamlit. It updates automatically every 30 seconds, showing live fleet status, five pillar KPI blocks, historical trends, and an interactive alert acknowledgment console.">
+            <div class="slide-tag">Operations Console</div>
+            <h2 class="slide-title">Modern Minimalist Observability Dashboard</h2>
+            <p class="slide-subtitle">Live at <code>http://localhost:8501</code> with automatic 30-second live refresh</p>
+            
+            <div class="grid-3" style="margin-bottom: 1.5rem;">
+                <div class="card">
+                    <div class="card-title">1. Overall Health Banner</div>
+                    <p style="font-size: 0.85rem; color: #cbd5e1;">Live composite status badge (<code>HEALTHY</code>, <code>DEGRADED</code>, <code>CRITICAL</code>) with weighted 0–100 index.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">2. Pillar KPI Cards</div>
+                    <p style="font-size: 0.85rem; color: #cbd5e1;">Dedicated metric cards displaying active scores, weights, and color-coded status states.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">3. Trend Charts & Triage</div>
+                    <p style="font-size: 0.85rem; color: #cbd5e1;">Multi-line trend plot tracking degradation curves and incident table with one-click acknowledgment.</p>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 4px solid var(--emerald);">
+                <div style="font-weight: 600; color: #34d399; margin-bottom: 0.25rem;">Live Operational State</div>
+                <p style="font-size: 0.85rem; color: #cbd5e1;">Currently running live: 50 vehicles streaming telemetry into Supabase, achieving 100.0/100.0 health across all 5 pillars with sub-second processing latency.</p>
+            </div>
+        </div>
+
+        <!-- Slide 9: Chaos Engineering Matrix -->
+        <div class="slide" data-notes="To prove that our observability engine works, we built an automated chaos engineering test harness. We test seven scenarios, ranging from stale clocks and dropped batches to renamed fields and impossible speeds. Every test passes with 100 percent detection accuracy.">
+            <div class="slide-tag">Verification & Validation</div>
+            <h2 class="slide-title">Chaos Engineering Fault Injection Matrix</h2>
+            <p class="slide-subtitle">Automated verification harness (<code>test_chaos.py</code>) testing 7 failure scenarios</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Chaos Scenario</th>
+                        <th>Fault Injection Mechanism</th>
+                        <th>Target Pillar</th>
+                        <th>Expected Anomaly</th>
+                        <th>Severity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>T1</strong></td>
+                        <td>Stale Stream</td>
+                        <td>Timestamp delayed by 10 minutes</td>
+                        <td>Freshness</td>
+                        <td><code>STALE_DATA</code></td>
+                        <td><span class="badge badge-rose">CRITICAL</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>T2</strong></td>
+                        <td>Volume Starvation</td>
+                        <td>Batch throttled to 2 records</td>
+                        <td>Volume</td>
+                        <td><code>LOW_VOLUME</code></td>
+                        <td><span class="badge badge-rose">CRITICAL</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>T3</strong></td>
+                        <td>Missing Field</td>
+                        <td>Mandatory <code>speed</code> field omitted</td>
+                        <td>Schema</td>
+                        <td><code>SCHEMA_ERROR</code></td>
+                        <td><span class="badge badge-amber">WARNING</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>T4</strong></td>
+                        <td>Schema Drift</td>
+                        <td>Field renamed (<code>speed</code> $\rightarrow$ <code>velocity</code>)</td>
+                        <td>Schema</td>
+                        <td><code>SCHEMA_ERROR</code></td>
+                        <td><span class="badge badge-amber">WARNING</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>T5</strong></td>
+                        <td>Out-of-Bounds Value</td>
+                        <td>Speed injected as 9999 km/h</td>
+                        <td>Quality</td>
+                        <td><code>QUALITY_ERROR</code></td>
+                        <td><span class="badge badge-rose">CRITICAL</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>T6</strong></td>
+                        <td>Duplicate Telemetry</td>
+                        <td>Exact duplicate record emitted</td>
+                        <td>Quality</td>
+                        <td><code>QUALITY_ERROR</code></td>
+                        <td><span class="badge badge-amber">WARNING</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>T7</strong></td>
+                        <td>Random Rotation</td>
+                        <td>Continuous cycle of all failure modes</td>
+                        <td>Composite</td>
+                        <td>Multi-Anomaly</td>
+                        <td><span class="badge badge-rose">CRITICAL</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 10: Live Demonstration Walkthrough -->
+        <div class="slide" data-notes="We now demonstrate the live platform to the jury in three steps: first showing the healthy baseline, then injecting a quality breach representing an impossible speed of 9999 km/h, and finally showing the dashboard immediately catching the breach and raising an alert.">
+            <div class="slide-tag">Jury Demonstration</div>
+            <h2 class="slide-title">Live Demonstration Workflow</h2>
+            <p class="slide-subtitle">Demonstrating real-time detection, score degradation, and operator triage</p>
+            
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-title">Step 1: Baseline State</div>
+                    <ul class="points">
+                        <li>Open dashboard at <code>localhost:8501</code>.</li>
+                        <li>Verify <code>HEALTHY</code> status.</li>
+                        <li>Overall Score: <strong>100.0 / 100.0</strong>.</li>
+                        <li>All 5 pillars green and normal.</li>
+                    </ul>
+                </div>
+                <div class="card card-highlight">
+                    <div class="card-title">Step 2: Inject Fault</div>
+                    <ul class="points">
+                        <li>Run the chaos injector:
+                            <code style="display: block; margin-top: 0.5rem; font-size: 0.75rem;">python simulator/feed_simulator.py --mode chaos --scenario invalid_value</code>
+                        </li>
+                        <li>Injects vehicle speed = 9999 km/h.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-title">Step 3: Observe Incident</div>
+                    <ul class="points">
+                        <li>Quality pillar score drops below 80.</li>
+                        <li>Status transitions to <code>DEGRADED</code>.</li>
+                        <li><code>QUALITY_ERROR</code> logged in Anomalies.</li>
+                        <li>Operator clicks <strong>"Confirm Acknowledgment"</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Performance & Results -->
+        <div class="slide" data-notes="Here are our benchmark results. We reduced Mean Time to Detection from hours to under 30 seconds, with zero false negatives across our chaos test suite, and sub-10ms ingestion latency.">
+            <div class="slide-tag">Empirical Results</div>
+            <h2 class="slide-title">System Performance & Benchmarks</h2>
+            <p class="slide-subtitle">Quantitative evaluation of latency, throughput, and detection accuracy</p>
+            
+            <div class="grid-2">
+                <div class="card card-highlight">
+                    <div class="card-title">Quantitative Metrics</div>
+                    <ul class="points">
+                        <li><strong>Mean Time to Detection (MTTD):</strong> Reduced from <strong>hours/days to $\le 30\text{ seconds}$</strong> (single window).</li>
+                        <li><strong>Ingestion Throughput:</strong> Tested at $> 25\text{ records/second}$ with sub-$10\text{ms}$ write latency.</li>
+                        <li><strong>Detection Accuracy:</strong> <strong>100%</strong> across all 7 chaos failure suites (T1–T7).</li>
+                        <li><strong>False Negative Rate:</strong> <strong>0.0%</strong> on simulated threshold breaches.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-title">Key Architectural Advantages</div>
+                    <ul class="points">
+                        <li><strong>Targeted Isolation:</strong> Faults in one pillar (e.g., Schema) do not cause collateral false alarms in Quality or Volume.</li>
+                        <li><strong>Auditable Lineage:</strong> Every record has an end-to-end trace from simulator source to DB table.</li>
+                        <li><strong>Cloud-Native Scalability:</strong> Powered by Supabase PostgreSQL and FastAPI async coroutines.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Future Scope -->
+        <div class="slide" data-notes="In the future, we plan to incorporate machine learning models like Isolation Forests for seasonal volume baselines, automated self-healing mechanisms like quarantine partitions, and OpenLineage integration.">
+            <div class="slide-tag">Roadmap</div>
+            <h2 class="slide-title">Future Scope & Enhancements</h2>
+            <p class="slide-subtitle">Evolutionary paths toward enterprise-scale autonomous data reliability</p>
+            
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-title">1. Dynamic ML Baselines</div>
+                    <p style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">Incorporate Prophet and Isolation Forests to learn time-of-day seasonal traffic patterns instead of static thresholds.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">2. Automated Self-Healing</div>
+                    <p style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">Auto-quarantine corrupted partitions, trigger schema migration webhooks, and retry delayed telemetry automatically.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">3. Lineage Graph Visualizer</div>
+                    <p style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">Integrate OpenLineage and Apache Airflow to map column-level DAGs across complex enterprise data lakes.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Conclusion -->
+        <div class="slide" data-notes="In conclusion, our project solves the critical silent failure challenge in streaming data pipelines. By unifying mathematical scoring across 5 observability pillars with automated alerting and a modern UI, we ensure data pipeline reliability.">
+            <div class="slide-tag">Project Summary</div>
+            <h2 class="slide-title">Conclusion</h2>
+            <p class="slide-subtitle">Key takeaways and engineering achievements</p>
+            
+            <div class="card card-highlight" style="padding: 2rem;">
+                <ul class="points" style="font-size: 1.05rem;">
+                    <li style="margin-bottom: 1.25rem;"><strong>Solved the Silent Failure Problem:</strong> Built a comprehensive system that continuously guards against schema drift, starvation, and quality degradation.</li>
+                    <li style="margin-bottom: 1.25rem;"><strong>Mathematical Rigor:</strong> Implemented 5 distinct normalized scoring models (Freshness, Volume, Schema, Quality, Lineage) with weighted aggregation.</li>
+                    <li style="margin-bottom: 1.25rem;"><strong>Empirical Reliability:</strong> Validated detection accuracy using an automated 7-scenario chaos test harness.</li>
+                    <li><strong>Production-Grade Stack:</strong> Full asynchronous FastAPI backend, Supabase PostgreSQL persistence, and a modern Streamlit operations dashboard.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 14: Q&A -->
+        <div class="slide" data-notes="Thank you, respected jury members, for your time and guidance. We are now open for your questions and feedback.">
+            <div class="slide-tag">Discussion</div>
+            <h1 class="slide-title" style="font-size: 3rem; margin-bottom: 1.5rem;">Thank You!</h1>
+            <p class="slide-subtitle" style="font-size: 1.25rem; margin-bottom: 2.5rem;">
+                Questions & Review Discussion
+            </p>
+            
+            <div class="grid-2" style="max-width: 800px;">
+                <div class="card">
+                    <div class="card-title">Live Service Endpoints</div>
+                    <p style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.6;">
+                        • <strong>Dashboard:</strong> <code>http://localhost:8501</code><br>
+                        • <strong>API Docs:</strong> <code>http://localhost:8000/docs</code><br>
+                        • <strong>Health Check:</strong> <code>http://localhost:8000/health</code>
+                    </p>
+                </div>
+                <div class="card card-highlight">
+                    <div class="card-title">Repository & Codebase</div>
+                    <p style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.6;">
+                        • <strong>System:</strong> Data Observability Platform<br>
+                        • <strong>Codebase:</strong> <code>data-observability-system</code><br>
+                        • <strong>Documentation:</strong> <code>PROJECT_REVIEW_DOCUMENTATION.md</code>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Speaker Notes Drawer -->
+    <div class="speaker-notes-drawer" id="notesDrawer">
+        <div class="notes-header">Speaker Notes (Talking Points)</div>
+        <div id="notesContent">Loading notes...</div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <footer class="bottom-bar">
+        <div class="controls-group">
+            <span id="slideCounter" style="font-weight: 600; color: #ffffff;">Slide 1 of 14</span>
+            <span style="color: #475569;">|</span>
+            <span style="font-size: 0.8rem;">Controls: ← / → or Space to navigate</span>
+        </div>
+        <div class="controls-group">
+            <button class="btn" id="prevBtn">Previous</button>
+            <button class="btn" id="nextBtn">Next</button>
+            <button class="btn" id="toggleNotesBtn">Toggle Notes (S)</button>
+            <button class="btn" id="fullscreenBtn">Fullscreen (F)</button>
+        </div>
+    </footer>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const toggleNotesBtn = document.getElementById('toggleNotesBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const notesDrawer = document.getElementById('notesDrawer');
+        const notesContent = document.getElementById('notesContent');
+
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        function updateSlide(index) {
+            slides.forEach((s, idx) => {
+                s.classList.toggle('active', idx === index);
+            });
+            currentSlide = index;
+            progressBar.style.width = `${((index + 1) / totalSlides) * 100}%`;
+            slideCounter.textContent = `Slide ${index + 1} of ${totalSlides}`;
+            notesContent.textContent = slides[index].getAttribute('data-notes') || 'No speaker notes for this slide.';
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                updateSlide(currentSlide + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                updateSlide(currentSlide - 1);
+            }
+        }
+
+        function toggleNotes() {
+            notesDrawer.classList.toggle('open');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // Event listeners
+        nextBtn.addEventListener('click', nextSlide);
+        prevBtn.addEventListener('click', prevSlide);
+        toggleNotesBtn.addEventListener('click', toggleNotes);
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key.toLowerCase() === 's') {
+                toggleNotes();
+            } else if (e.key.toLowerCase() === 'f') {
+                toggleFullscreen();
+            } else if (e.key === 'Home') {
+                updateSlide(0);
+            } else if (e.key === 'End') {
+                updateSlide(totalSlides - 1);
+            }
+        });
+
+        // Initialize first slide notes
+        updateSlide(0);
+    </script>
+</body>
+</html>

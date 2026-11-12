@@ -1,0 +1,565 @@
+# Data Observability - Data Monitoring Pipeline
+
+## Complete System Architecture
+
+This note captures the end-to-end architecture for the Data
+Observability & Pipeline Health Monitoring System, from data generation
+through backend processing to the frontend dashboard.
+
+### 1. End-to-End Flow
+
+``` text
+Feed Simulator
+      ↓
+Data Ingestion
+      ↓
+Processing Layer
+      ↓
+Observability Engine
+      ↓
+Anomaly Detection
+      ↓
+Health Engine + Alert Engine
+      ↓
+PostgreSQL (Supabase)
+      ↓
+Backend API
+      ↓
+Frontend Dashboard
+```
+
+### 2. Detailed Architecture
+
+``` text
+                         DATA SOURCE LAYER
+┌─────────────────────────────────────────────────────────┐
+│                  FEED SIMULATOR                         │
+│  Normal Feed | Chaos Mode | Failure Injection          │
+└────────────────────────────┬────────────────────────────┘
+                             │
+                             ▼
+                         INGESTION
+┌─────────────────────────────────────────────────────────┐
+│                     FastAPI                             │
+│       Receive → Parse → Validate → Normalize            │
+└────────────────────────────┬────────────────────────────┘
+                             │
+                             ▼
+                       PROCESSING
+┌─────────────────────────────────────────────────────────┐
+│              Record / Batch Processing                  │
+│       Metrics + Metadata + Lineage Generation            │
+└────────────────────────────┬────────────────────────────┘
+                             │
+                             ▼
+                  OBSERVABILITY ENGINE
+┌─────────────────────────────────────────────────────────┐
+│  Freshness │ Volume │ Schema │ Quality │ Lineage        │
+└────────────────────────────┬────────────────────────────┘
+                             │
+                             ▼
+                    ANOMALY DETECTION
+┌─────────────────────────────────────────────────────────┐
+│       Rule-Based Detection + Statistical Detection      │
+└────────────────────────────┬────────────────────────────┘
+                             │
+                   ┌─────────┴─────────┐
+                   ▼                   ▼
+             HEALTH ENGINE       ALERT ENGINE
+                   │                   │
+                   └─────────┬─────────┘
+                             ▼
+                   Supabase (PostgreSQL)
+                             │
+                             ▼
+                       Backend API
+              Supabase auto-REST + FastAPI
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │ Streamlit       │
+                    │ Dashboard       │
+                    │ Health Score    │
+                    │ Five Pillars    │
+                    │ Anomalies       │
+                    │ Alerts          │
+                    │ History         │
+                    └─────────────────┘
+```
+
+## 3. Architecture Layers
+
+### Layer 1 --- Feed Simulator
+
+Acts as the operational data source.
+
+-   Generates continuous, realistic records.
+-   Supports normal mode.
+-   Supports chaos mode for controlled failure injection.
+-   Failure scenarios include stale data, missing fields, schema drift,
+    invalid values, duplicates and volume drops.
+
+Example record:
+
+``` json
+{
+  "vehicle_id": "VH001",
+  "timestamp": "2026-08-14T10:30:00Z",
+  "speed": 62.5,
+  "latitude": 13.0827,
+  "longitude": 80.2707
+}
+```
+
+### Layer 2 --- Data Ingestion
+
+Receives records from the simulator through an API.
+
+Flow:
+
+``` text
+Receive
+  ↓
+Parse
+  ↓
+Validate
+  ↓
+Normalize
+  ↓
+Attach Metadata
+  ↓
+Send to Processing
+```
+
+Responsibilities:
+
+-   Parse incoming JSON/data.
+-   Validate required fields and data types.
+-   Check basic value constraints.
+-   Normalize timestamps, units and field representations.
+-   Attach source, receive time and schema metadata.
+
+### Layer 3 --- Processing
+
+Processes each record or batch/window and generates operational metrics.
+
+Typical metrics:
+
+-   Record count
+-   Invalid record count
+-   Duplicate count
+-   Null count
+-   Last received timestamp
+-   Schema version
+-   Processing latency
+
+### Layer 4 --- Observability Engine
+
+Continuously measures the five pillars of data health.
+
+#### Freshness
+
+Checks whether data is arriving within the expected time interval.
+
+#### Volume
+
+Checks whether the number of incoming records is within the expected
+range.
+
+#### Schema
+
+Checks whether the incoming structure matches the expected schema and
+detects schema drift.
+
+#### Quality
+
+Checks nulls, duplicates, invalid values, and values outside acceptable
+bounds.
+
+#### Lineage
+
+Tracks where data originated and how it moved through the pipeline.
+
+### Layer 5 --- Anomaly Detection
+
+Determines whether observed behavior is abnormal.
+
+#### Rule-Based Detection
+
+Examples:
+
+``` text
+IF no records arrive beyond the freshness threshold
+→ STALE_DATA
+
+IF record count falls below the minimum
+→ LOW_VOLUME
+
+IF required field is missing
+→ SCHEMA_ERROR
+
+IF value is outside its allowed range
+→ QUALITY_ERROR
+```
+
+#### Statistical Detection
+
+Can later use techniques such as:
+
+-   Rolling mean
+-   Standard deviation
+-   Z-score
+-   Percentile-based thresholds
+
+The exact statistical method should be selected during implementation
+based on the behavior of each metric.
+
+### Layer 6 --- Health and Alert Engines
+
+The Health Engine converts pillar measurements into:
+
+-   Individual pillar scores
+-   Overall pipeline health score
+-   Pipeline status
+
+Example:
+
+``` text
+Freshness = 98
+Volume    = 82
+Schema    = 100
+Quality   = 61
+Lineage   = 100
+```
+
+The Alert Engine creates alerts from detected anomalies and assigns
+severity such as:
+
+``` text
+INFO
+WARNING
+CRITICAL
+```
+
+### Layer 7 --- Storage
+
+Supabase (PostgreSQL) stores the system's operational history.
+
+Suggested tables:
+
+#### data_records
+
+``` text
+id
+source_id
+vehicle_id
+timestamp
+speed
+latitude
+longitude
+received_at
+schema_version
+```
+
+#### pipeline_metrics
+
+``` text
+id
+pipeline_id
+timestamp
+record_count
+invalid_count
+duplicate_count
+null_count
+processing_latency
+```
+
+#### observability_metrics
+
+``` text
+id
+pipeline_id
+timestamp
+freshness_score
+volume_score
+schema_score
+quality_score
+lineage_score
+overall_score
+```
+
+#### anomalies
+
+``` text
+id
+pipeline_id
+detected_at
+type
+pillar
+severity
+metric
+actual_value
+expected_value
+message
+```
+
+#### alerts
+
+``` text
+id
+anomaly_id
+created_at
+severity
+status
+message
+acknowledged_at
+```
+
+#### lineage_events
+
+``` text
+id
+record_id
+source
+pipeline_stage
+schema_version
+timestamp
+```
+
+### Layer 8 --- Backend API
+
+The backend exposes data to the frontend.
+
+Suggested endpoints:
+
+``` text
+GET /api/v1/dashboard/overview      → FastAPI (custom aggregation)
+GET /api/v1/metrics                 → Supabase auto-REST
+GET /api/v1/metrics/history         → Supabase auto-REST
+GET /api/v1/anomalies               → Supabase auto-REST
+GET /api/v1/alerts                  → Supabase auto-REST
+GET /api/v1/pipeline/status         → FastAPI (custom logic)
+POST /api/v1/ingest                 → FastAPI (validation + normalization)
+```
+
+Supabase Realtime is used for live health and anomaly updates in place
+of a custom WebSocket layer:
+
+``` text
+Backend (Supabase Postgres)
+   │
+   │ Supabase Realtime (postgres_changes)
+   ▼
+Frontend
+```
+
+### Layer 9 --- Frontend Dashboard
+
+The dashboard should answer:
+
+1.  Is the pipeline healthy?
+2.  Which observability pillar is failing?
+3.  What happened?
+4.  Why did it happen?
+5.  When did it happen?
+
+Suggested frontend sections:
+
+``` text
+Dashboard
+├── Overall Health
+├── Freshness
+├── Volume
+├── Schema
+├── Quality
+├── Lineage
+├── Pipeline Status
+├── Anomalies
+├── Alerts
+└── Historical Metrics
+```
+
+## 4. End-to-End Example
+
+### Normal operation
+
+``` text
+Simulator generates data
+        ↓
+Ingestion receives and validates it
+        ↓
+Observability measures five pillars
+        ↓
+No anomaly detected
+        ↓
+Health score = 100
+        ↓
+Dashboard shows HEALTHY
+```
+
+### Failure operation
+
+Suppose the simulator injects an invalid speed:
+
+``` json
+{
+  "vehicle_id": "VH001",
+  "speed": -900
+}
+```
+
+The flow becomes:
+
+``` text
+Simulator
+   ↓
+Ingestion
+   ↓
+Quality check
+   ↓
+Invalid value detected
+   ↓
+Anomaly Detector
+   ↓
+QUALITY_ANOMALY
+   ↓
+Severity = HIGH
+   ↓
+Health score decreases
+   ↓
+Store anomaly in Supabase
+   ↓
+Supabase Realtime update
+   ↓
+Frontend shows alert
+```
+
+## 5. Chaos Testing and Evaluation
+
+The simulator is also used as a controlled testing environment.
+
+Example test cases:
+
+  Test   Injected Failure    Expected Detection
+  ------ ------------------- --------------------
+  T1     Stop feed           Freshness
+  T2     Reduce records      Volume
+  T3     Remove field        Schema
+  T4     Rename field        Schema
+  T5     Invalid values      Quality
+  T6     Duplicate records   Quality
+  T7     Multiple failures   Multiple pillars
+
+Measure:
+
+``` text
+Total failures injected
+Total failures detected
+Missed failures
+False positives
+Detection latency
+Detection accuracy
+```
+
+Example:
+
+``` text
+100 failures injected
+94 detected
+6 missed
+
+Detection Accuracy = 94%
+```
+
+## 6. Backend Engineer Responsibility
+
+The Data Engineer / Backend role owns:
+
+``` text
+Feed Simulator
+      ↓
+Data Ingestion
+      ↓
+Processing
+      ↓
+Observability Agent
+      ↓
+Anomaly Detection
+      ↓
+Health Metrics
+      ↓
+Backend APIs
+```
+
+The backend is responsible for creating, receiving, processing,
+measuring and interpreting the operational data before exposing the
+results to the frontend.
+
+## 7. Final Technology Stack (Locked)
+
+For a practical student-scale implementation:
+
+``` text
+Backend        → Python + FastAPI
+Database       → Supabase (PostgreSQL)
+Realtime       → Supabase Realtime (postgres_changes)
+API            → Supabase auto-REST + FastAPI (custom endpoints)
+Frontend       → Streamlit
+Deployment     → Streamlit Community Cloud (frontend) + Supabase (hosted DB/backend)
+Data Analysis  → NumPy / Pandas where appropriate
+```
+
+This stack replaces the original React + TypeScript + custom WebSocket +
+self-hosted PostgreSQL plan. Reasoning:
+
+-   Team is 4 people: 1 data engineer (owns Layers 1--6), 1 full-stack
+    dev (owns Layer 8--9 integration), 1 support-only member (docs,
+    testing write-up, demo prep).
+-   Load requirement is a viva/demo, not production traffic — Streamlit's
+    scaling limits do not apply at this scale.
+-   Supabase removes the need to build a custom WebSocket layer and
+    4 of the 7 REST endpoints (auto-generated instead), and removes
+    DB hosting/ops work entirely.
+-   No college/guide restriction on frameworks — confirmed.
+-   Deployed via Streamlit Community Cloud (free, ~10 min setup) so a
+    live link exists for the viva instead of only a local demo.
+
+These technology choices are implementation decisions, finalized for
+this project, and are not fixed by the original project presentation.
+
+## 8. Build Order
+
+1.  Supabase project + Postgres schema (Layer 7 tables)
+2.  Feed Simulator --- normal mode, then chaos mode
+3.  FastAPI `/ingest` --- MVP checkpoint: simulator → ingest → DB
+    working end to end
+4.  Processing layer --- scheduled job computing metrics per window
+5.  Observability Engine --- five pillar scoring functions (rule-based
+    first)
+6.  Anomaly Detection --- rule-based table from Layer 5
+7.  Health + Alert Engine --- weighted score, severity assignment
+8.  Backend API --- Supabase auto-REST wiring + the 3 custom FastAPI
+    endpoints
+9.  Streamlit dashboard --- built against the API/DB contract from
+    step 8
+10. Chaos testing pass --- run T1--T7, measure detection accuracy,
+    write up results
+
+## 9. Team Allocation
+
+``` text
+Data engineer (you)     → Steps 2-7 (Simulator through Health/Alert Engine)
+Full-stack dev          → Steps 8-9 (API wiring + Streamlit dashboard)
+Support-only member     → Step 10 (write-up, docs, demo script, slides)
+```
+
+## 10. Cut-if-Time-Runs-Out List
+
+``` text
+Statistical anomaly detection (z-score, rolling mean/std)
+lineage_events table
+Anything beyond rule-based detection
+```
+
+None of these are required for a working, demoable, honest version of
+this system.
